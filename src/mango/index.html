@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#111;overflow:hidden}
+#w{position:relative;width:720px;height:1280px;font-family:'DejaVu Sans',Helvetica,Arial,sans-serif;font-weight:800;color:#fff8e8}
+canvas{display:block}
+.ov{position:absolute;left:0;right:0;text-align:center;text-shadow:0 4px 14px rgba(0,0,0,.65)}
+#title{top:52px;font-size:40px;letter-spacing:1px;color:#ffd24a}
+#cuts{top:104px;font-size:150px;line-height:1}
+#cutsl{top:262px;font-size:34px;color:#ffb347;letter-spacing:6px}
+#cubes{bottom:300px;font-size:96px;line-height:1}
+#cubesl{bottom:252px;font-size:32px;color:#ffb347;letter-spacing:6px}
+#cta{bottom:60px;font-size:46px;color:#fff;opacity:0}
+#cta b{color:#ffd24a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head><body><div id="w">
+<div class="ov" id="title">1 MANGO vs 1,000 CUTS</div>
+<div class="ov" id="cuts">0</div><div class="ov" id="cutsl">CUTS</div>
+<div class="ov" id="cubes">0</div><div class="ov" id="cubesl">CUBES</div>
+<div class="ov" id="cta">Follow for more<br><b>satisfying cuts!</b></div>
+<div id="flash"></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=720,H=1280,FPS=30,DUR=16;
+// deterministic rng
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const R=(a,b)=>a+(b-a)*rnd();
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+
+// ---- timeline ----
+const strikes=[];{let t=0.5,d=0.7;while(t<9.5){strikes.push(t);t+=d;d=Math.max(0.07,d*0.9);}}
+const T_COUNT0=0.3,T_COUNT1=9.5,T_POP=9.9;
+const countAt=t=>{const u=Math.min(1,Math.max(0,(t-T_COUNT0)/(T_COUNT1-T_COUNT0)));return t<T_COUNT0?0:Math.max(1,Math.round(Math.pow(10,3*Math.pow(u,1.35))))};
+
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.getElementById('w').insertBefore(renderer.domElement,document.getElementById('title'));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x14181a);
+const cam=new THREE.PerspectiveCamera(38,W/H,0.1,100);
+
+// lights
+scene.add(new THREE.HemisphereLight(0xfff0dd,0x2a2018,0.9));
+const sun=new THREE.DirectionalLight(0xfff2d6,2.6);sun.position.set(-3,7,4);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.bias=-0.0004;
+scene.add(sun);
+const rim=new THREE.PointLight(0xffa060,25,12);rim.position.set(3,2.5,-2);scene.add(rim);
+
+// wall of bricks (canvas texture)
+function brickTex(){const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');g.fillStyle='#0f1512';g.fillRect(0,0,1024,1024);
+ for(let r=0;r<16;r++)for(let k=-1;k<8;k++){const x=k*128+(r%2?64:0),y=r*64;g.fillStyle=`hsl(150,${10+rnd()*10}%,${9+rnd()*7}%)`;g.fillRect(x+3,y+3,122,58);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t}
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({map:brickTex(),roughness:.9}));
+wall.position.set(0,5,-6);wall.receiveShadow=true;scene.add(wall);
+// counter + board
+const floor=new THREE.Mesh(new THREE.BoxGeometry(30,1,14),new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.8}));
+floor.position.set(0,-1.05,0);floor.receiveShadow=true;scene.add(floor);
+function woodTex(){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle='#d9a766';g.fillRect(0,0,512,512);
+ for(let i=0;i<140;i++){g.strokeStyle=`rgba(${120+rnd()*40|0},${70+rnd()*30|0},30,${.08+rnd()*.14})`;g.lineWidth=1+rnd()*3;g.beginPath();const y=rnd()*512;g.moveTo(0,y);g.bezierCurveTo(170,y+R(-8,8),340,y+R(-8,8),512,y+R(-6,6));g.stroke();}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const board=new THREE.Mesh(new THREE.BoxGeometry(6.4,0.3,4.6),new THREE.MeshStandardMaterial({map:woodTex(),roughness:.55}));
+board.position.set(0,-0.15,0);board.receiveShadow=true;board.castShadow=true;scene.add(board);
+
+// ---- mango ----
+const AX=new THREE.Vector3(1.05,1.35,0.85); // semi axes
+const mc=document.createElement('canvas');mc.width=1024;mc.height=512;const mg=mc.getContext('2d');
+const mtex=new THREE.CanvasTexture(mc);mtex.colorSpace=THREE.SRGBColorSpace;mtex.anisotropy=8;
+const spots=Array.from({length:260},()=>[rnd()*1024,rnd()*512,R(1,3)]);
+function drawMango(nu){ // nu = number of cut lines per axis
+ const g=mg;const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#e0a52a');gr.addColorStop(.4,'#e8742a');gr.addColorStop(.7,'#d9a52e');gr.addColorStop(1,'#7aa83a');
+ g.fillStyle=gr;g.fillRect(0,0,1024,512);
+ const bl=g.createLinearGradient(0,0,1024,0);bl.addColorStop(0,'rgba(200,40,40,.55)');bl.addColorStop(.3,'rgba(200,40,40,0)');bl.addColorStop(.7,'rgba(200,40,40,0)');bl.addColorStop(1,'rgba(200,40,40,.55)');g.fillStyle=bl;g.fillRect(0,0,1024,512);
+ g.fillStyle='rgba(255,240,180,.35)';for(const s of spots){g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill();}
+ g.strokeStyle='rgba(60,20,0,.9)';g.lineWidth=3;
+ for(let i=0;i<nu;i++){const x=(i+.5)/nu*1024;g.beginPath();g.moveTo(x,0);g.lineTo(x,512);g.stroke();}
+ for(let i=0;i<nu;i++){const y=(i+.5)/nu*512;g.beginPath();g.moveTo(0,y);g.lineTo(1024,y);g.stroke();}
+ mtex.needsUpdate=true}
+drawMango(0);
+const skin=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshStandardMaterial({map:mtex,roughness:.42,metalness:0}));
+skin.scale.copy(AX);skin.castShadow=true;skin.receiveShadow=true;
+const mango=new THREE.Group();mango.add(skin);mango.position.y=AX.y*0.78;scene.add(mango);
+// mango shape: tilt for character
+skin.rotation.z=-0.18;
+
+// ---- cubes (diced mango) ----
+const N=1000;const vol=4/3*Math.PI*AX.x*AX.y*AX.z;const S=Math.cbrt(vol/N*0.92);
+const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(S*.94,S*.94,S*.94),new THREE.MeshStandardMaterial({color:0xffb21c,roughness:.3,emissive:0x331a00}),N);
+cubes.castShadow=true;cubes.receiveShadow=true;cubes.visible=false;scene.add(cubes);
+const cd=[];{ // grid points inside ellipsoid, pick N
+ const pts=[];const step=S;for(let x=-AX.x;x<=AX.x;x+=step)for(let y=-AX.y;y<=AX.y;y+=step)for(let z=-AX.z;z<=AX.z;z+=step){const q=(x/AX.x)**2+(y/AX.y)**2+(z/AX.z)**2;if(q<1)pts.push([x,y,z,q]);}
+ while(pts.length>N){pts.sort((a,b)=>b[3]-a[3]);pts.length=N;}
+ while(pts.length<N)pts.push([R(-.5,.5),R(-.5,.5),R(-.5,.5),0]);
+ const Rr=1.65;
+ for(let i=0;i<N;i++){const p=pts[i];const a=i*2.39996,rr=Rr*Math.sqrt((i+.5)/N)*R(.92,1.0);const pile=Math.max(0,1-(rr/Rr)**2);
+  const rank=Math.floor(R(0,1)*3);
+  cd.push({p0:new THREE.Vector3(p[0],p[1]+mango.position.y,p[2]),
+   pT:new THREE.Vector3(Math.cos(a)*rr,S/2+pile*S*4.2*R(.6,1)+rank*0.0,Math.sin(a)*rr*.85),
+   t0:T_POP+R(0,.25),T:R(.65,1.0),apex:R(1.4,3.2),
+   r0:new THREE.Euler(R(0,6),R(0,6),R(0,6)),r1:new THREE.Euler(R(0,6),R(0,6),R(0,6)),delay:0});
+ }}
+const dm=new THREE.Object3D();
+function placeCubes(t){let landed=0;
+ for(let i=0;i<N;i++){const c=cd[i];const u=(t-c.t0)/c.T;
+  let x,y,z;
+  if(u<=0){x=c.p0.x;y=c.p0.y;z=c.p0.z;dm.rotation.set(0,0,0);}
+  else if(u<1){const e=u;x=c.p0.x+(c.pT.x-c.p0.x)*e;z=c.p0.z+(c.pT.z-c.p0.z)*e;
+   y=c.p0.y+(c.pT.y-c.p0.y)*e+4*c.apex*e*(1-e);
+   dm.rotation.set(c.r0.x*(1-e)+c.r1.x*e,c.r0.y*(1-e)+c.r1.y*e,c.r0.z*(1-e)+c.r1.z*e);}
+  else{const w=(t-c.t0-c.T)/0.28;x=c.pT.x;z=c.pT.z;y=c.pT.y+(w<1?Math.abs(Math.sin(w*Math.PI))*0.18*(1-w):0);
+   dm.rotation.set(c.r1.x,c.r1.y,c.r1.z);landed++;}
+  dm.position.set(x,y,z);dm.updateMatrix();cubes.setMatrixAt(i,dm.matrix);}
+ cubes.instanceMatrix.needsUpdate=true;return landed}
+
+// ---- knife ----
+const knife=new THREE.Group();
+const blade=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.1,0.05),new THREE.MeshStandardMaterial({color:0xe8ecf0,metalness:.25,roughness:.3,emissive:0x555a60}));blade.position.set(0.5,0,0);blade.castShadow=true;
+const spine=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.08,0.09),new THREE.MeshStandardMaterial({color:0xb9bec6,metalness:.9,roughness:.3}));spine.position.set(0.5,0.55,0);
+const handle=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.32,0.18),new THREE.MeshStandardMaterial({color:0x5a2f12,roughness:.6}));handle.position.set(2.3,0.38,0);handle.castShadow=true;
+knife.add(blade,spine,handle);scene.add(knife);
+// knife is vertical chopper: blade edge faces down; rotate so blade length along x, edge at -y.
+const edgeY=-0.55;
+function knifeAt(t){
+ // find last strike
+ let k=-1;for(let i=0;i<strikes.length;i++){if(strikes[i]<=t)k=i;else break}
+ const nextT=k+1<strikes.length?strikes[k+1]:99;const prevT=k>=0?strikes[k]:-1;
+ const dur=Math.min(0.5,Math.max(0.05,(nextT-prevT)));
+ const upH=2.8,downH=AX.y*0.78*2*0.0; // bottom reaches board
+ let y,hit=0;
+ if(k<0){y=upH+0.55;}
+ else{const u=(t-prevT)/(Math.min(nextT-prevT,0.5)); // 0 at strike (bottom), rising then falling
+   const p=Math.min(1,Math.max(0,(t-prevT)/Math.max(0.06,(nextT-prevT))));
+   // chop: at strike moment knife is at board level; between strikes lifts
+   y=0.55+ (nextT-prevT>0.2? Math.sin(Math.min(1,p)*Math.PI)*0.0 : 0);
+   const lift=Math.sin(p*Math.PI)*Math.min(2.2,(nextT-prevT)*3.2);
+   y=0.55+lift;hit=Math.max(0,1-(t-prevT)/0.12);}
+ // x position sweeps across mango
+ const cx=k<0?-1.5:(-AX.x*0.75+((k*0.618)%1)*AX.x*1.5)-0.55;
+ knife.position.set(cx,y,0.0);knife.rotation.set(0,0,0);
+ // blade pitched slightly for a hacking look
+ knife.rotation.z=-0.08;
+ return hit}
+
+function juice(t){return 0}
+
+// camera
+function camAt(t){const a=Math.min(1,Math.max(0,(t-10)/6));
+ const push=ease(a);
+ const sh=(t>T_COUNT1-0.2&&t<T_POP+0.3)?0.06:0;
+ const j=sh?[(rnd()-.5)*sh,(rnd()-.5)*sh]:[0,0];
+ cam.position.set(0+j[0]+Math.sin(a*1.2)*0.5,4.6+push*0.3+j[1],9.6+push*0.6);
+ cam.lookAt(0,1.0,0)}
+
+// ---- overlays ----
+const $=id=>document.getElementById(id);
+let mangoNu=-1;
+window.setup=()=>({frames:Math.round(DUR*FPS),fps:FPS,strikes,T_POP,tl:cd.map(c=>c.t0+c.T)});
+window.renderFrame=(f)=>{
+ const t=f/FPS;
+ const hit=knifeAt(t);
+ // mango squash on hit
+ const cutsNow=countAt(t);
+ const nu=Math.min(34,Math.floor(Math.pow(Math.max(0,(t-0.5)/9.0),0.8)*34));
+ if(nu!==mangoNu){mangoNu=nu;drawMango(nu)}
+ const sq=1-0.05*hit;mango.scale.set(1+0.04*hit,sq,1+0.04*hit);
+ // wiggle near end of cutting
+ const tremble=t>T_COUNT1-1.5&&t<T_POP?Math.sin(t*90)*0.03*((t-(T_COUNT1-1.5))/1.5):0;mango.position.x=tremble;
+ const popped=t>=T_POP;
+ mango.visible=!popped;knife.visible=!popped;
+ cubes.visible=popped;
+ let landed=0;if(popped)landed=placeCubes(t);
+ camAt(t);
+ renderer.render(scene,cam);
+ $('cuts').textContent=popped?'1,000':cutsNow.toLocaleString('en-US');
+ $('cubes').textContent=popped?landed.toLocaleString('en-US'):'0';
+ const fl=t>=T_POP-0.02&&t<T_POP+0.25?1-(t-T_POP)/0.25:0;$('flash').style.opacity=Math.max(0,fl*0.9);
+ const ctaOp=ease((t-12.8)/0.5);const pulse=1+0.05*Math.sin(t*6);
+ $('cta').style.opacity=ctaOp;$('cta').style.transform=`scale(${pulse})`;
+ return {t,landed}};
+window.ready=true;
+</script></body></html>
