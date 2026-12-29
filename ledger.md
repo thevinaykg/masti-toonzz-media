@@ -9,4 +9,3 @@ Read before picking a topic; append one line per video made. Publish slot: 19:00
 | 2026-12-28 | 1 Watermelon vs 1,000 Cuts | 3D satisfying | i-CtLRVxKeE | - |
 | 2026-12-29 | The Man Who Sold the Eiffel Tower | illustrated history | zcON6BjnH6Q | - |
 | 2026-12-30 | Not 2072… It's 2027! (New Year pixel cats) | 2.5D pixel art | y30Oh3mcW8Y | V request |
-| 2026-12-31 | 1 Mango vs 1,000 Cuts | 3D satisfying | (upload pending) | Watermelon pattern |
