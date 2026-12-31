@@ -1,0 +1,21 @@
+[
+ {"id":"c1","who":"CHINTU","text":"Mummy... it's raining dabbas.","voice":"am_eric","speed":1.0},
+ {"id":"m1","who":"MUMMY","text":"Good. Now find the lid for this one.","voice":"af_nicole","speed":0.92},
+ {"id":"c2","who":"CHINTU","text":"Which lid? There are, like, a thousand!","voice":"am_eric","speed":1.1},
+ {"id":"m2","who":"MUMMY","text":"Then you have a thousand chances.","voice":"af_nicole","speed":0.9},
+ {"id":"c3","who":"CHINTU","text":"Too big.","voice":"am_eric","speed":1.0},
+ {"id":"m3","who":"MUMMY","text":"No.","voice":"af_nicole","speed":0.9},
+ {"id":"c4","who":"CHINTU","text":"Too small.","voice":"am_eric","speed":1.05},
+ {"id":"m4","who":"MUMMY","text":"No.","voice":"af_nicole","speed":0.95},
+ {"id":"c5","who":"CHINTU","text":"Um... square?","voice":"am_eric","speed":1.05},
+ {"id":"m5","who":"MUMMY","text":"No!","voice":"af_nicole","speed":1.0},
+ {"id":"m6a","who":"MUMMY","text":"No.","voice":"af_nicole","speed":1.05},
+ {"id":"m6b","who":"MUMMY","text":"No.","voice":"af_nicole","speed":1.1},
+ {"id":"m6c","who":"MUMMY","text":"No.","voice":"af_nicole","speed":1.15},
+ {"id":"c6","who":"CHINTU","text":"Mummy, it's New Year. Let's just buy a new set.","voice":"am_eric","speed":1.0},
+ {"id":"m7","who":"MUMMY","text":"Beta. You do not buy a lid.","voice":"af_nicole","speed":0.85},
+ {"id":"m8","who":"MUMMY","text":"The lid comes back, when it is ready.","voice":"af_nicole","speed":0.85},
+ {"id":"m9","who":"MUMMY","text":"See?","voice":"af_nicole","speed":0.9},
+ {"id":"c7","who":"CHINTU","text":"That's... the lid from twenty nineteen.","voice":"am_eric","speed":0.95},
+ {"id":"m10","who":"MUMMY","text":"Exactly.","voice":"af_nicole","speed":0.85}
+]
