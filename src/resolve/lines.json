@@ -1,0 +1,13 @@
+[
+ {"id":"v1","text":"January first. Motivation: one hundred percent.","voice":"am_eric","speed":1.0},
+ {"id":"v2","text":"Day two. Gym? My legs have resigned.","voice":"am_eric","speed":1.05},
+ {"id":"v3","text":"No sugar? Mummy made gulab jamun.","voice":"am_eric","speed":1.05},
+ {"id":"v4","text":"Wake up at five? I pressed snooze. Nine times.","voice":"am_eric","speed":1.08},
+ {"id":"v5","text":"Save money? The sale started.","voice":"am_eric","speed":1.05},
+ {"id":"v6","text":"Learn guitar? It's a very expensive clothes hanger now.","voice":"am_eric","speed":1.08},
+ {"id":"v7","text":"Motivation: three percent.","voice":"am_eric","speed":1.0},
+ {"id":"v8","text":"Fast forward. Twelve months.","voice":"am_eric","speed":1.0},
+ {"id":"v9","text":"Only one resolution survived.","voice":"am_eric","speed":0.95},
+ {"id":"v10","text":"Chai. Three times a day. Perfect record.","voice":"am_eric","speed":0.95},
+ {"id":"v11","text":"Happy New Year. See you on January second.","voice":"am_eric","speed":0.95}
+]
