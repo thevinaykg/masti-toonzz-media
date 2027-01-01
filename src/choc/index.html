@@ -1,17 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#000;overflow:hidden}
-#w{position:relative;width:720px;height:1280px;font-family:Inter,sans-serif;color:#fff6e8}
+#w{position:relative;width:720px;height:1280px;font-family:Inter,sans-serif;color:#fff6e8;overflow:hidden}
 canvas{display:block}
-.o{position:absolute;left:0;right:0;text-align:center;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.55)}
-#t1{top:70px;font-size:74px;letter-spacing:-1px;line-height:1}
-#t2{top:152px;font-size:44px;color:#ffc46b;letter-spacing:1px}
+.o{position:absolute;left:0;right:0;text-align:center;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+#t1{top:64px;font-size:80px;letter-spacing:-1px;line-height:1}
+#t2{top:152px;font-size:62px;color:#ffc46b;line-height:1}
+#t3{top:236px;font-size:40px;letter-spacing:2px;background:#ffc46b;color:#3a1d12;width:auto;left:50%;right:auto;transform:translateX(-50%);padding:6px 22px;border-radius:40px;text-shadow:none;white-space:nowrap}
+#ms{top:300px;font-size:150px;line-height:1;color:#fff;opacity:0}
+#ms small{display:block;font-size:40px;color:#ffc46b;letter-spacing:3px;margin-top:6px}
 #c1{bottom:150px;font-size:96px;line-height:1}
 #c1 small{display:block;font-size:30px;color:#ffc46b;letter-spacing:4px;margin-top:4px}
-#end{top:560px;font-size:70px;opacity:0;transform:scale(.8)}
+#end{top:250px;font-size:66px;opacity:0;line-height:1.05}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
 </style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 </head><body><div id="w"><canvas id="cv" width="720" height="1280"></canvas>
-<div class="o" id="t1">1 CHOCOLATE</div><div class="o" id="t2">vs 1,000 CUBES</div>
+<div class="o" id="t1">1 CHOCOLATE</div><div class="o" id="t2">1,000 CUBES?</div><div class="o" id="t3">WATCH THE LAST CUT</div>
+<div class="o" id="ms"><span id="msn">10</span><small id="msl">PIECES</small></div>
 <div class="o" id="c1"><span id="n">1</span><small>CUBES</small></div>
-<div class="o" id="end">Satisfying?</div></div>
+<div class="o" id="end">Satisfying?<br>Follow for more</div><div id="flash"></div></div>
 <script type="module" src="main.js"></script></body></html>

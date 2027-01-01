@@ -8,5 +8,5 @@ const pg=await b.newPage({viewport:{width:720,height:1280}});pg.on('pageerror',e
 await pg.goto(`http://localhost:${port}/index.html`);await pg.waitForFunction('window.ready');
 fs.mkdirSync(out,{recursive:true});
 for(let f=+f0;f<+f1;f++){await pg.evaluate(t=>window.setFrame(t),f/+fps);await pg.screenshot({path:`${out}/${String(f).padStart(5,'0')}.jpg`,type:'jpeg',quality:94});}
-if(process.env.STROKES){console.log(JSON.stringify(await pg.evaluate('window.strokes')))}
+if(process.env.STROKES){fs.writeFileSync('info.json',JSON.stringify(await pg.evaluate('window.info')))}
 await b.close();srv.close();
